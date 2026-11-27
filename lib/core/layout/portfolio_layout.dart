@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
 
 import '../../core/responsive/responsive_builder.dart';
@@ -39,6 +39,7 @@ class _PortfolioLayoutState extends State<PortfolioLayout> {
   late final ScrollController _scrollController;
   int _activeSection = 0;
   final List<GlobalKey> _sectionKeys = [];
+  bool _isProgrammaticScroll = false;
 
   @override
   void initState() {
@@ -58,36 +59,76 @@ class _PortfolioLayoutState extends State<PortfolioLayout> {
   }
 
   void _onScroll() {
-    if (!_scrollController.hasClients) return;
+    if (!_scrollController.hasClients || _isProgrammaticScroll) return;
 
-    for (int i = _sectionKeys.length - 1; i >= 0; i--) {
+    int? nearestIndex;
+    double nearestDistance = double.infinity;
+    final scrollOffset = _scrollController.offset;
+
+    for (int i = 0; i < _sectionKeys.length; i++) {
       final key = _sectionKeys[i];
-      if (key.currentContext != null) {
-        final box = key.currentContext!.findRenderObject() as RenderBox?;
-        if (box != null) {
-          final offset = box.localToGlobal(Offset.zero, ancestor: null);
-          if (offset.dy <= 150) {
-            if (_activeSection != i) {
-              setState(() => _activeSection = i);
-            }
-            break;
-          }
-        }
+      final context = key.currentContext;
+      if (context == null) continue;
+
+      final box = context.findRenderObject() as RenderBox?;
+      if (box == null) continue;
+
+      final offset = box.localToGlobal(Offset.zero, ancestor: null);
+      final viewportHeight = MediaQuery.of(context).size.height;
+      final sectionTop = offset.dy;
+      final sectionHeight = box.size.height;
+
+      // A section is "active" when its top is within ~25% of the viewport
+      // from the top of the page.
+      final sectionCenter = sectionTop + sectionHeight / 2;
+      final viewportCenter = scrollOffset + viewportHeight * 0.25;
+      final distance = (sectionCenter - viewportCenter).abs();
+
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestIndex = i;
       }
+    }
+
+    if (nearestIndex != null && _activeSection != nearestIndex) {
+      setState(() => _activeSection = nearestIndex!);
     }
   }
 
   void _scrollToSection(int index) {
     final key = _sectionKeys[index];
-    if (key.currentContext != null) {
-      Scrollable.ensureVisible(
-        key.currentContext!,
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
-        alignment: 0.1,
-      );
+    final context = key.currentContext;
+
+    if (context != null) {
+      _performScroll(context, index);
+    } else {
+      // Section not rendered yet — wait a frame then scroll.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final ctx = key.currentContext;
+        if (ctx != null) {
+          _performScroll(ctx, index);
+        }
+      });
     }
-    setState(() => _activeSection = index);
+  }
+
+  void _performScroll(BuildContext context, int index) {
+    setState(() {
+      _isProgrammaticScroll = true;
+      _activeSection = index;
+    });
+
+    Scrollable.ensureVisible(
+      context,
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeInOutCubic,
+      alignment: 0.2,
+    ).whenComplete(() {
+      if (mounted) {
+        setState(() => _isProgrammaticScroll = false);
+      }
+    });
   }
 
   void _scrollToLabel(String label) {
@@ -156,7 +197,7 @@ class _PortfolioLayoutState extends State<PortfolioLayout> {
           itemBuilder: (context, index) {
             final section = widget.sections[index];
             final isActive = index == _activeSection;
-      
+
             return GestureDetector(
               onTap: () => _scrollToSection(index),
               child: Container(

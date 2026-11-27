@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/animations/fade_in_wrapper.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/responsive/responsive_builder.dart';
+import '../../../core/widgets/contact_form.dart';
 
 class ContactSection extends StatelessWidget {
   const ContactSection({super.key});
@@ -24,7 +25,7 @@ class ContactSection extends StatelessWidget {
           children: [
             _SectionHeader(
               title: "Let's Connect",
-              subtitle: "Got a project in mind? Let's talk about it.",
+              subtitle: "Got a project in mind? Send me a message.",
             ),
             const SizedBox(height: 24),
             Container(
@@ -42,19 +43,23 @@ class ContactSection extends StatelessWidget {
                       children: [
                         _buildContactContent(theme, true),
                         const SizedBox(height: 24),
-                        _buildContactButtons(context, true),
+                        _buildContactForm(),
                       ],
                     )
-                  : SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    physics: const NeverScrollableScrollPhysics(),
-                    child: Row(
-                        children: [
-                          Expanded(child: _buildContactContent(theme, false)),
-                          _buildContactButtons(context, false),
-                        ],
-                      ),
-                  ),
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 1,
+                          child: _buildContactContent(theme, false),
+                        ),
+                        const SizedBox(width: 32),
+                        Expanded(
+                          flex: 1,
+                          child: _buildContactForm(),
+                        ),
+                      ],
+                    ),
             ),
             const SizedBox(height: 32),
             _buildFooter(context),
@@ -77,88 +82,91 @@ class ContactSection extends StatelessWidget {
             fontWeight: FontWeight.w800,
             color: Colors.white,
           ),
+          textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
         Text(
-          "I'm always open to discussing new projects, creative ideas, or opportunities to be part of your vision.",
+          "I'm always open to discussing new projects, creative ideas, or opportunities to be part of your vision. "
+          "Fill out the form and I’ll get back to you as soon as I can.",
           style: theme.textTheme.bodyLarge?.copyWith(
             color: Colors.white.withValues(alpha: 0.9),
             height: 1.6,
+          ),
+          textAlign: isMobile ? TextAlign.center : TextAlign.start,
+        ),
+        const SizedBox(height: 24),
+        _buildInfoRow(
+          icon: Icons.email_outlined,
+          label: 'Email',
+          value: 'mohammedasser070@gmail.com',
+          isDark: theme.brightness == Brightness.dark,
+        ),
+        const SizedBox(height: 12),
+        _buildInfoRow(
+          icon: Icons.phone_outlined,
+          label: 'Phone',
+          value: '+201040920123',
+          isDark: theme.brightness == Brightness.dark,
+        ),
+        const SizedBox(height: 12),
+        _buildInfoRow(
+          icon: Icons.work_outlined,
+          label: 'Location',
+          value: 'Minia, Egypt',
+          isDark: theme.brightness == Brightness.dark,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInfoRow({
+    required IconData icon,
+    required String label,
+    required String value,
+    required bool isDark,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.2),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, color: Colors.white, size: 18),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white.withValues(alpha: 0.8),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
         ),
       ],
     );
   }
 
-  Widget _buildContactButtons(BuildContext context, bool isVertical) {
-    final buttons = [
-      _ContactAction(
-        icon: Icons.email,
-        label: 'Email Me',
-        onTap: () => launchUrl(Uri.parse('mailto:mohammedasser070@gmail.com')),
-      ),
-      _ContactAction(
-        icon: Icons.phone,
-        label: 'Call Me',
-        onTap: () => launchUrl(Uri.parse('tel:+201040920123')),
-      ),
-      _ContactAction(
-        icon: Icons.work,
-        label: 'LinkedIn',
-        onTap: () =>
-            launchUrl(Uri.parse('https://linkedin.com/in/asser-mohammed')),
-      ),
-    ];
-
-    if (isVertical) {
-      return Column(
-        children: buttons.map((btn) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: SizedBox(width: double.infinity, child: _buildButton(btn)),
-          );
-        }).toList(),
-      );
-    }
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: buttons.map((btn) {
-        return Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: _buildButton(btn),
-        );
-      }).toList(),
-    );
-  }
-
-  Widget _buildButton(_ContactAction action) {
-    return Material(
-      color: Colors.white.withValues(alpha: 0.2),
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: action.onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(action.icon, color: Colors.white, size: 18),
-              const SizedBox(width: 8),
-              Text(
-                action.label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  Widget _buildContactForm() {
+    return const ContactForm();
   }
 
   Widget _buildFooter(BuildContext context) {
@@ -174,53 +182,52 @@ class ContactSection extends StatelessWidget {
           color: isDark ? AppColors.borderDark : AppColors.borderLight,
         ),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: .horizontal,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Asser Mohammed',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: isDark
-                        ? AppColors.textPrimaryDark
-                        : AppColors.textPrimaryLight,
-                  ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Asser Mohammed',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: isDark
+                      ? AppColors.textPrimaryDark
+                      : AppColors.textPrimaryLight,
                 ),
-                Text(
-                  'Flutter Developer & CS Student',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: isDark
-                        ? AppColors.textSecondaryDark
-                        : AppColors.textSecondaryLight,
-                  ),
+              ),
+              Text(
+                'Flutter Developer & CS Student',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: isDark
+                      ? AppColors.textSecondaryDark
+                      : AppColors.textSecondaryLight,
                 ),
-              ],
-            ),
-            Row(
-              children: [
-                _FooterLink(
-                  url: 'https://github.com/asaerxd6767',
-                  icon: Icons.code,
-                ),
-                const SizedBox(width: 12),
-                _FooterLink(
-                  url: 'https://linkedin.com/in/asser-mohammed',
-                  icon: Icons.work,
-                ),
-                const SizedBox(width: 12),
-                _FooterLink(
-                  url: 'https://codeforces.com/profile/asser_mohammed',
-                  icon: Icons.sports,
-                ),
-              ],
-            ),
-          ],
-        ),
+              ),
+              const SizedBox(height: 12),
+              _CVLink(),
+            ],
+          ),
+          Row(
+            children: [
+              _FooterLink(
+                url: 'https://github.com/asaerxd6767',
+                icon: Icons.code,
+              ),
+              const SizedBox(width: 12),
+              _FooterLink(
+                url: 'https://linkedin.com/in/asser-mohammed',
+                icon: Icons.work,
+              ),
+              const SizedBox(width: 12),
+              _FooterLink(
+                url: 'https://codeforces.com/profile/asser_mohammed',
+                icon: Icons.sports,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -263,18 +270,6 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _ContactAction {
-  const _ContactAction({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-}
-
 class _FooterLink extends StatelessWidget {
   const _FooterLink({required this.url, required this.icon});
 
@@ -306,3 +301,45 @@ class _FooterLink extends StatelessWidget {
     );
   }
 }
+
+class _CVLink extends StatelessWidget {
+  const _CVLink();
+
+  static const _cvUrl =
+      'https://drive.google.com/file/d/10SmyP6hCkIiFK-WFmCFxy4FpnLNwssOu/view?usp=sharing';
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => launchUrl(Uri.parse(_cvUrl)),
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppColors.accent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.description,
+              size: 16,
+              color: Colors.white,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              'View CV',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+

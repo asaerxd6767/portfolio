@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/animations/fade_in_wrapper.dart';
 import '../../../core/theme/app_theme.dart';
@@ -30,6 +30,8 @@ class TechStackSection extends StatelessWidget {
             _buildEducationCard(context),
             const SizedBox(height: 16),
             _buildCertCard(context),
+            const SizedBox(height: 16),
+            _buildInternCertCard(context),
           ],
         ),
       ),
@@ -219,6 +221,78 @@ class TechStackSection extends StatelessWidget {
               height: 48,
               width: 48,
               fit: BoxFit.cover,
+              cacheWidth: 96,
+              cacheHeight: 96,
+              errorBuilder: (context, error, stackTrace) {
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInternCertCard(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.cardDark : AppColors.cardLight,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppColors.accent.withValues(alpha: isDark ? 0.2 : 0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.work_outline,
+              color: AppColors.accent,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Tech Mastery — Flutter Developer Internship',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: isDark
+                        ? AppColors.textPrimaryDark
+                        : AppColors.textPrimaryLight,
+                  ),
+                ),
+                Text(
+                  'Certified · 2025',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.accent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.asset(
+              'assets/images/Tech_Mastery_Intern_Certificate(Flutter).png',
+              height: 48,
+              width: 48,
+              fit: BoxFit.cover,
+              cacheWidth: 96,
+              cacheHeight: 96,
               errorBuilder: (context, error, stackTrace) {
                 return const SizedBox.shrink();
               },

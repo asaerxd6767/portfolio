@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/animations/fade_in_wrapper.dart';
@@ -35,6 +35,18 @@ class ProjectsSection extends StatelessWidget {
               image: null,
               githubUrl: 'https://github.com/asaerxd6767/Kayan_Brand',
               accentColor: const Color(0xFF10B981),
+            ),
+            const SizedBox(height: 20),
+            _ProjectCard(
+              title: 'Scoops & Sips POS Cashier',
+              subtitle: 'Cafe Shop Point of Sale',
+              description:
+                  'A freelance point-of-sale system for cafe shops. Handles orders, payments, inventory tracking, and daily sales reports. Built with a clean, touch-friendly UI for tablet and mobile devices.',
+              tags: ['Flutter', 'Dart', 'POS', 'Freelance'],
+              image: 'assets/images/scoops-and-sips-pos-cashier.png',
+              githubUrl: null,
+              liveUrl: null,
+              accentColor: const Color(0xFF059669),
             ),
             const SizedBox(height: 20),
             _ProjectCard(
@@ -81,7 +93,7 @@ class ProjectsSection extends StatelessWidget {
               description:
                   'Interactive Flutter app visualizing sorting algorithms and pathfinding with custom Canvas rendering, real-time animations, and a cyber-circuit design system.',
               tags: ['Flutter', 'BLoC', 'CustomPainter', 'Streams'],
-              image: null,
+              image: 'assets/images/AlgoVis_Mobile_Application.png',
               githubUrl: 'https://github.com/asaerxd6767/AlgoViz',
               accentColor: const Color(0xFFF59E0B),
             ),
@@ -347,6 +359,8 @@ class _ProjectCardState extends State<_ProjectCard> {
         child: Image.asset(
           widget.image!,
           fit: BoxFit.contain,
+          cacheWidth: 800,
+          cacheHeight: 600,
           errorBuilder: (context, error, stackTrace) {
             return SizedBox.expand(
               child: Center(

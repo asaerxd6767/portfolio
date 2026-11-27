@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -66,10 +66,29 @@ class Sidebar extends StatelessWidget {
               ),
             ],
           ),
-          child: CircleAvatar(
-            radius: 45,
-            backgroundColor: isDark ? AppColors.cardDark : AppColors.cardLight,
-            backgroundImage: const AssetImage('assets/images/Asser2.jpg'),
+          child: ClipOval(
+            child: Image.asset(
+              'assets/images/Asser2.jpg',
+              width: 90,
+              height: 90,
+              fit: BoxFit.cover,
+              cacheWidth: 192,
+              cacheHeight: 192,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  width: 90,
+                  height: 90,
+                  color: isDark ? AppColors.cardDark : AppColors.cardLight,
+                  child: Icon(
+                    Icons.person_outline,
+                    size: 45,
+                    color: isDark
+                        ? AppColors.textSecondaryDark
+                        : AppColors.textSecondaryLight,
+                  ),
+                );
+              },
+            ),
           ),
         ),
         const SizedBox(height: 16),
