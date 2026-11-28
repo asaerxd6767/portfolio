@@ -272,7 +272,8 @@ class _Timeline extends StatelessWidget {
           color: isDark ? const Color(0xFF111827) : const Color(0xFFF3F4F6),
           child: Image.asset(
             item.image!,
-            fit: BoxFit.contain,
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
             errorBuilder: (context, error, stackTrace) {
               return const SizedBox.shrink();
             },

@@ -74,6 +74,7 @@ class StatsSection extends StatelessWidget {
         child: Image.asset(
           'assets/images/Asser_2.jpg',
           fit: BoxFit.cover,
+          alignment: Alignment.center,
           cacheWidth: 400,
           cacheHeight: 400,
           errorBuilder: (context, error, stackTrace) {

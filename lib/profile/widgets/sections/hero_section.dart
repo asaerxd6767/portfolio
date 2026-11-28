@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/animations/fade_in_wrapper.dart';
 import '../../../core/theme/app_theme.dart';
@@ -170,6 +171,28 @@ class HeroSection extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(12)),
                                 ),
                               ),
+                              const SizedBox(width: 12),
+                              OutlinedButton.icon(
+                                onPressed: () => launchUrl(Uri.parse(
+                                    'https://drive.google.com/file/d/10SmyP6hCkIiFK-WFmCFxy4FpnLNwssOu/view?usp=sharing')),
+                                icon: const Icon(Icons.description,
+                                    size: 18),
+                                label: const Text('View CV'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: isDark
+                                      ? AppColors.textPrimaryDark
+                                      : AppColors.textPrimaryLight,
+                                  side: BorderSide(
+                                    color: isDark
+                                        ? AppColors.borderDark
+                                        : AppColors.borderLight,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 24, vertical: 14),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
                             ],
                           ),
                         ],
@@ -194,8 +217,6 @@ class HeroSection extends StatelessWidget {
 
   Widget _buildProfilePhoto(bool isDark) {
     return Container(
-      width: double.infinity,
-      height: 380,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
@@ -208,40 +229,44 @@ class HeroSection extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
-        child: Image.asset(
-          'assets/images/Asser_formal.jpg',
-          fit: BoxFit.cover,
-          cacheWidth: 800,
-          cacheHeight: 800,
-          errorBuilder: (context, error, stackTrace) {
-            return Container(
-              color: isDark ? const Color(0xFF111827) : const Color(0xFFF3F4F6),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.person_outline,
-                      size: 64,
-                      color: isDark
-                          ? AppColors.textSecondaryDark
-                          : AppColors.textSecondaryLight,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Profile Photo',
-                      style: TextStyle(
+        child: AspectRatio(
+          aspectRatio: 1, // square for LinkedIn-style face crop
+          child: Image.asset(
+            'assets/images/Asser_formal.jpg',
+            fit: BoxFit.cover,
+            alignment: Alignment.center, // keeps face centered
+            cacheWidth: 600,
+            cacheHeight: 600,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                color: isDark ? const Color(0xFF111827) : const Color(0xFFF3F4F6),
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.person_outline,
+                        size: 64,
                         color: isDark
                             ? AppColors.textSecondaryDark
                             : AppColors.textSecondaryLight,
-                        fontSize: 14,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      Text(
+                        'Profile Photo',
+                        style: TextStyle(
+                          color: isDark
+                              ? AppColors.textSecondaryDark
+                              : AppColors.textSecondaryLight,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

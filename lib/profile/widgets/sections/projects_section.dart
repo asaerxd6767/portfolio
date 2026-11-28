@@ -347,7 +347,7 @@ class _ProjectCardState extends State<_ProjectCard> {
   Widget _buildImagePreview(bool isDark) {
     return Container(
       width: double.infinity,
-      height: 260,
+      height: 240,
       margin: const EdgeInsets.all(12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -358,7 +358,8 @@ class _ProjectCardState extends State<_ProjectCard> {
         borderRadius: BorderRadius.circular(8),
         child: Image.asset(
           widget.image!,
-          fit: BoxFit.contain,
+          fit: BoxFit.cover,
+          alignment: Alignment.center,
           cacheWidth: 800,
           cacheHeight: 600,
           errorBuilder: (context, error, stackTrace) {

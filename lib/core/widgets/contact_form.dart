@@ -130,6 +130,7 @@ class _ContactFormState extends State<ContactForm> {
   }
 
   Widget _buildForm() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Form(
       key: _formKey,
       child: Column(
@@ -144,11 +145,11 @@ class _ContactFormState extends State<ContactForm> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'I’ll get back to you as soon as I can.',
             style: TextStyle(
               fontSize: 14,
-              color: Colors.grey,
+              color: isDark ? AppColors.textSecondaryDark : Colors.grey,
               height: 1.5,
             ),
           ),
@@ -243,6 +244,7 @@ class _ContactFormState extends State<ContactForm> {
   }
 
   Widget _buildSuccessState() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -273,7 +275,7 @@ class _ContactFormState extends State<ContactForm> {
           'Thanks for reaching out. I’ll reply to your email shortly.',
           style: TextStyle(
             fontSize: 14,
-            color: Colors.grey[600],
+            color: isDark ? AppColors.textSecondaryDark : Colors.grey[600],
             height: 1.5,
           ),
           textAlign: TextAlign.center,
@@ -307,16 +309,17 @@ class _ContactFormState extends State<ContactForm> {
     int maxLines = 1,
     TextInputType? keyboardType,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Colors.black87,
+            color: isDark ? AppColors.textSecondaryDark : Colors.black87,
           ),
         ),
         const SizedBox(height: 8),
@@ -327,16 +330,27 @@ class _ContactFormState extends State<ContactForm> {
             validator: validator,
             maxLines: maxLines,
             keyboardType: keyboardType,
-            style: const TextStyle(fontSize: 14),
+            style: TextStyle(
+              fontSize: 14,
+              color: isDark ? AppColors.textPrimaryDark : Colors.black87,
+            ),
             decoration: InputDecoration(
-              prefixIcon: Icon(icon, size: 20),
+              prefixIcon: Icon(
+                icon,
+                size: 20,
+                color: isDark ? AppColors.textSecondaryDark : Colors.grey,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Colors.grey),
+                borderSide: BorderSide(
+                  color: isDark ? AppColors.borderDark : Colors.grey,
+                ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Colors.grey),
+                borderSide: BorderSide(
+                  color: isDark ? AppColors.borderDark : Colors.grey,
+                ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -351,7 +365,9 @@ class _ContactFormState extends State<ContactForm> {
                 borderSide: const BorderSide(color: Colors.red),
               ),
               filled: true,
-              fillColor: Colors.grey.withValues(alpha: 0.05),
+              fillColor: isDark
+                  ? AppColors.cardDark.withValues(alpha: 0.5)
+                  : Colors.grey.withValues(alpha: 0.05),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 14,
