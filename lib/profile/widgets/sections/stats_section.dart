@@ -73,7 +73,7 @@ class StatsSection extends StatelessWidget {
         height: isMobile ? 200 : 180,
         child: Image.asset(
           'assets/images/Asser_2.jpg',
-          fit: BoxFit.cover,
+          fit: BoxFit.contain,
           alignment: Alignment.center,
           cacheWidth: 400,
           cacheHeight: 400,

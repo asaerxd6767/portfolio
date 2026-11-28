@@ -343,13 +343,13 @@ class _ContactFormState extends State<ContactForm> {
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
-                  color: isDark ? AppColors.borderDark : Colors.grey,
+                  color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey,
                 ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
-                  color: isDark ? AppColors.borderDark : Colors.grey,
+                  color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey,
                 ),
               ),
               focusedBorder: OutlineInputBorder(

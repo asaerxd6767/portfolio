@@ -358,7 +358,7 @@ class _ProjectCardState extends State<_ProjectCard> {
         borderRadius: BorderRadius.circular(8),
         child: Image.asset(
           widget.image!,
-          fit: BoxFit.cover,
+          fit: BoxFit.contain,
           alignment: Alignment.center,
           cacheWidth: 800,
           cacheHeight: 600,

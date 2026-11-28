@@ -72,6 +72,7 @@ class Sidebar extends StatelessWidget {
               width: 90,
               height: 90,
               fit: BoxFit.cover,
+              alignment: Alignment.center,
               cacheWidth: 192,
               cacheHeight: 192,
               errorBuilder: (context, error, stackTrace) {
