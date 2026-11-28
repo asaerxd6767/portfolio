@@ -68,7 +68,7 @@ class Sidebar extends StatelessWidget {
           ),
           child: ClipOval(
             child: Image.asset(
-              'assets/images/Asser2.jpg',
+              'assets/images/Asser_PP_cropped.png',
               width: 90,
               height: 90,
               fit: BoxFit.cover,

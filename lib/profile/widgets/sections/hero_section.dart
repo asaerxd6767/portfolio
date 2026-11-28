@@ -232,7 +232,7 @@ class HeroSection extends StatelessWidget {
         child: AspectRatio(
           aspectRatio: 1, // square for LinkedIn-style face crop
           child: Image.asset(
-            'assets/images/Asser_formal.jpg',
+            'assets/images/Asser_PP_cropped.png',
             fit: BoxFit.cover,
             alignment: Alignment.center, // keeps face centered
             cacheWidth: 600,
