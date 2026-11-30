@@ -276,7 +276,7 @@ class TechStackSection extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Certified · 2025',
+                  'Certified · 2026',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: AppColors.accent,
                   ),

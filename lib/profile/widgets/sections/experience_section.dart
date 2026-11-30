@@ -49,7 +49,7 @@ class ExperienceSection extends StatelessWidget {
                 _TimelineItem(
                   title: 'Tech Mastery',
                   role: 'Flutter Developer Intern',
-                  period: '2025',
+                  period: '2026',
                   description:
                       'Completed Flutter internship with Agile methodology. Worked on Leo Clinic project with real backend API integration. Created 30-day Flutter study plan. Connected app screens to real API data.',
                   icon: Icons.code,
