@@ -183,31 +183,29 @@ class StatsSection extends StatelessWidget {
   }
 
   Widget _buildMobileGrid(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 2,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      children: const [
+    return const Column(
+      children: [
         _StatItem(
           label: 'Problems Solved',
           value: '650+',
           icon: Icons.code,
           description: 'Codeforces & LeetCode',
         ),
+        SizedBox(height: 12),
         _StatItem(
           label: 'Students Mentored',
           value: '30+',
           icon: Icons.people_outline,
           description: 'ICPC MNU Community',
         ),
+        SizedBox(height: 12),
         _StatItem(
           label: 'Batch Represented',
           value: '400+',
           icon: Icons.school_outlined,
           description: 'Student Representative',
         ),
+        SizedBox(height: 12),
         _StatItem(
           label: 'Projects Built',
           value: '5+',

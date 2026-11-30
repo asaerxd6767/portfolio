@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../core/responsive/responsive_builder.dart';
 import '../../core/layout/sidebar.dart';
@@ -40,6 +41,7 @@ class _PortfolioLayoutState extends State<PortfolioLayout> {
   int _activeSection = 0;
   final List<GlobalKey> _sectionKeys = [];
   bool _isProgrammaticScroll = false;
+  int _scrollRequestId = 0;
 
   @override
   void initState() {
@@ -61,71 +63,84 @@ class _PortfolioLayoutState extends State<PortfolioLayout> {
   void _onScroll() {
     if (!_scrollController.hasClients || _isProgrammaticScroll) return;
 
-    int? nearestIndex;
-    double nearestDistance = double.infinity;
     final scrollOffset = _scrollController.offset;
+    final viewportHeight = _scrollController.position.viewportDimension;
+    // Probe point ~30% down the viewport: the last section whose top is above
+    // this point is the active one.
+    final probe = scrollOffset + viewportHeight * 0.3;
 
+    int? activeIndex;
     for (int i = 0; i < _sectionKeys.length; i++) {
-      final key = _sectionKeys[i];
-      final context = key.currentContext;
+      final context = _sectionKeys[i].currentContext;
       if (context == null) continue;
 
       final box = context.findRenderObject() as RenderBox?;
-      if (box == null) continue;
+      if (box == null || !box.attached) continue;
 
-      final offset = box.localToGlobal(Offset.zero, ancestor: null);
-      final viewportHeight = MediaQuery.of(context).size.height;
-      final sectionTop = offset.dy;
-      final sectionHeight = box.size.height;
-
-      // A section is "active" when its top is within ~25% of the viewport
-      // from the top of the page.
-      final sectionCenter = sectionTop + sectionHeight / 2;
-      final viewportCenter = scrollOffset + viewportHeight * 0.25;
-      final distance = (sectionCenter - viewportCenter).abs();
-
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearestIndex = i;
-      }
+      final viewport = RenderAbstractViewport.of(box);
+      final top = viewport.getOffsetToReveal(box, 0).offset;
+      if (top <= probe) activeIndex = i;
     }
 
-    if (nearestIndex != null && _activeSection != nearestIndex) {
-      setState(() => _activeSection = nearestIndex!);
+    if (activeIndex != null && _activeSection != activeIndex) {
+      setState(() => _activeSection = activeIndex!);
     }
   }
 
   void _scrollToSection(int index) {
-    final key = _sectionKeys[index];
-    final context = key.currentContext;
+    if (index < 0 || index >= _sectionKeys.length) return;
 
+    final context = _sectionKeys[index].currentContext;
     if (context != null) {
       _performScroll(context, index);
-    } else {
-      // Section not rendered yet — wait a frame then scroll.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final ctx = key.currentContext;
-        if (ctx != null) {
-          _performScroll(ctx, index);
-        }
-      });
+      return;
     }
+
+    // Section not laid out yet — retry after the next frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ctx = _sectionKeys[index].currentContext;
+      if (ctx != null) _performScroll(ctx, index);
+    });
   }
 
   void _performScroll(BuildContext context, int index) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached) return;
+
     setState(() {
       _isProgrammaticScroll = true;
       _activeSection = index;
     });
 
-    Scrollable.ensureVisible(
-      context,
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.easeInOutCubic,
-      alignment: 0.2,
-    ).whenComplete(() {
-      if (mounted) {
+    // Compute the exact scroll offset ourselves. This is more reliable than
+    // Scrollable.ensureVisible when the section is wrapped in nested
+    // scrollables/constraints.
+    final viewport = RenderAbstractViewport.of(box);
+    final target = viewport.getOffsetToReveal(box, 0.02).offset;
+
+    if (!_scrollController.hasClients) {
+      setState(() => _isProgrammaticScroll = false);
+      return;
+    }
+
+    final position = _scrollController.position;
+    final clampedTarget = target.clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+
+    // Ignore completion callbacks from superseded scroll animations.
+    final requestId = ++_scrollRequestId;
+
+    _scrollController
+        .animateTo(
+          clampedTarget,
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeInOutCubic,
+        )
+        .whenComplete(() {
+      if (mounted && requestId == _scrollRequestId) {
         setState(() => _isProgrammaticScroll = false);
       }
     });
@@ -264,25 +279,33 @@ class _PortfolioLayoutState extends State<PortfolioLayout> {
               PointerDeviceKind.trackpad,
             },
           ),
-          child: ListView.builder(
+          // Build every section eagerly so all navigation targets exist and
+          // can be measured. A lazy ListView.builder only builds sections near
+          // the viewport, which made nav taps / "View Projects" do nothing.
+          child: SingleChildScrollView(
             controller: _scrollController,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
-            itemCount: widget.sectionBuilders.length,
-            itemBuilder: (context, index) {
-              return Center(
-                child: ConstrainedBox(
-                  constraints:
-                      const BoxConstraints(maxWidth: Breakpoints.maxContentWidth),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Container(
-                      key: _sectionKeys[index],
-                      child: widget.sectionBuilders[index](context, index),
+            child: Column(
+              children: List.generate(widget.sectionBuilders.length, (index) {
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: Breakpoints.maxContentWidth,
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Container(
+                        key: _sectionKeys[index],
+                        child: Builder(
+                          builder: (context) =>
+                              widget.sectionBuilders[index](context, index),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              }),
+            ),
           ),
         ),
       ),

@@ -139,7 +139,7 @@ class TechStackSection extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Minia National University — Expected 2028',
+                  'Minia National University',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: AppColors.accent,
                   ),

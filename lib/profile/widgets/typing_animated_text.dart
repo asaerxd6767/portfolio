@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 class TypingAnimatedText extends StatefulWidget {
@@ -23,6 +25,7 @@ class TypingAnimatedText extends StatefulWidget {
 class _TypingAnimatedTextState extends State<TypingAnimatedText>
     with SingleTickerProviderStateMixin {
   late final AnimationController _cursorController;
+  Timer? _typingTimer;
   int _textIndex = 0;
   int _charIndex = 0;
   bool _isDeleting = false;
@@ -39,13 +42,20 @@ class _TypingAnimatedTextState extends State<TypingAnimatedText>
     _startTyping();
   }
 
+  void _schedule(Duration delay, VoidCallback action) {
+    _typingTimer?.cancel();
+    _typingTimer = Timer(delay, () {
+      if (!mounted) return;
+      action();
+    });
+  }
+
   void _startTyping() {
     final text = widget.texts[_textIndex];
 
     if (!_isDeleting) {
       if (_charIndex < text.length) {
-        Future.delayed(widget.typingSpeed, () {
-          if (!mounted) return;
+        _schedule(widget.typingSpeed, () {
           setState(() {
             _charIndex++;
             _currentText = text.substring(0, _charIndex);
@@ -53,16 +63,14 @@ class _TypingAnimatedTextState extends State<TypingAnimatedText>
           _startTyping();
         });
       } else {
-        Future.delayed(widget.pauseDuration, () {
-          if (!mounted) return;
+        _schedule(widget.pauseDuration, () {
           setState(() => _isDeleting = true);
           _startTyping();
         });
       }
     } else {
       if (_charIndex > 0) {
-        Future.delayed(widget.deletingSpeed, () {
-          if (!mounted) return;
+        _schedule(widget.deletingSpeed, () {
           setState(() {
             _charIndex--;
             _currentText = text.substring(0, _charIndex);
@@ -79,14 +87,15 @@ class _TypingAnimatedTextState extends State<TypingAnimatedText>
 
   @override
   void dispose() {
+    _typingTimer?.cancel();
     _cursorController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(_currentText, style: widget.style),
         FadeTransition(

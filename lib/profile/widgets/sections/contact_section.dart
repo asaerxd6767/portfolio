@@ -182,10 +182,9 @@ class ContactSection extends StatelessWidget {
           color: isDark ? AppColors.borderDark : AppColors.borderLight,
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final left = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -208,8 +207,10 @@ class ContactSection extends StatelessWidget {
               const SizedBox(height: 12),
               _CVLink(),
             ],
-          ),
-          Row(
+          );
+
+          final socials = Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               _FooterLink(
                 url: 'https://github.com/asaerxd6767',
@@ -226,8 +227,28 @@ class ContactSection extends StatelessWidget {
                 icon: Icons.sports,
               ),
             ],
-          ),
-        ],
+          );
+
+          if (constraints.maxWidth < 520) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                left,
+                const SizedBox(height: 16),
+                socials,
+              ],
+            );
+          }
+
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(child: left),
+              const SizedBox(width: 16),
+              socials,
+            ],
+          );
+        },
       ),
     );
   }

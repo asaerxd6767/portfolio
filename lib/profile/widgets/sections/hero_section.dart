@@ -90,7 +90,8 @@ class HeroSection extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          Row(
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text(
                                 'I ',
@@ -102,7 +103,7 @@ class HeroSection extends StatelessWidget {
                               ),
                               TypingAnimatedText(
                                 texts: const [
-                                  'build mobile apps',
+                                  'build mobile application',
                                   'solve problems',
                                   'lead teams',
                                   'mentor students',
@@ -232,11 +233,11 @@ class HeroSection extends StatelessWidget {
         child: AspectRatio(
           aspectRatio: 1, // square for LinkedIn-style face crop
           child: Image.asset(
-            'assets/images/Asser_PP_cropped.png',
-            fit: BoxFit.cover,
+            'assets/images/hero_section_profile.png',
+            fit: BoxFit.fitWidth,
             alignment: Alignment.center, // keeps face centered
-            cacheWidth: 600,
-            cacheHeight: 600,
+            cacheWidth: 750,
+            cacheHeight: 700,
             errorBuilder: (context, error, stackTrace) {
               return Container(
                 color: isDark ? const Color(0xFF111827) : const Color(0xFFF3F4F6),

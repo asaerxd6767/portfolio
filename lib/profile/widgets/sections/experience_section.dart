@@ -210,26 +210,22 @@ class _Timeline extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: item.accentColor.withValues(
-                  alpha: isDark ? 0.15 : 0.08,
-                ),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                item.period,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: item.accentColor,
-                ),
-              ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: item.accentColor.withValues(
+              alpha: isDark ? 0.15 : 0.08,
             ),
-          ],
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            item.period,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: item.accentColor,
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         Text(
